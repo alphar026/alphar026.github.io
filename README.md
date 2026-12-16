@@ -1,4 +1,4 @@
-# Who’s Carlos V3
+# Interbeing
 
 Upload all files, including dotfiles and underscore folders, to the repository root. **Delete the old `.nojekyll` file from GitHub** so GitHub Pages builds Jekyll. Keep Pages set to main / root. Sign in at https://app.pagescms.org and grant access only to this repository. Select main. The `.pages.yml` config defines the editor.
 
