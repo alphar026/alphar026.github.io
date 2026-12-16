@@ -1,0 +1,6 @@
+---
+layout: default
+title: Writing
+collection_name: writing
+---
+<section class="interior enter"><a class="label" href="{{ '/index.html' | relative_url }}">← Home</a><h1>{{ page.title }}</h1><div class="rule"></div><div class="collection-grid">{% assign entries = site[page.collection_name] | sort: 'order' %}{% for entry in entries %}{% if entry.published != false %}{% include piece.html entry=entry %}{% endif %}{% endfor %}</div></section>

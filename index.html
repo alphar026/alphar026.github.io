@@ -1,0 +1,5 @@
+---
+layout: default
+title: Home
+---
+<section class="hero"><div class="intro enter"><div class="number mark">01 <span></span></div><h1>Carlos<br>Alfaro</h1><p class="label tagline">{{ site.data.profile.tagline | escape }}</p><p class="bio">{{ site.data.profile.intro | escape }}</p></div><figure class="enter hero-photo"><div class="frame"><img src="{{ site.data.profile.hero | relative_url }}" width="707" height="449" alt="{{ site.data.profile.hero_alt | escape }}"></div><figcaption>{{ site.data.profile.caption | escape }}</figcaption></figure></section><section class="selected"><div class="section-head"><h2 class="label">Selected</h2><a class="label" href="{{ '/archive.html' | relative_url }}">View all <span class="arrow">→</span></a></div><div class="grid">{% assign entries = site.research | concat: site.writing | concat: site.photography | concat: site.poetry | concat: site.music | sort: 'order' %}{% assign count = 0 %}{% for entry in entries %}{% if entry.featured and entry.published != false and count < 4 %}{% include piece.html entry=entry %}{% assign count = count | plus: 1 %}{% endif %}{% endfor %}</div></section>

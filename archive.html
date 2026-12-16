@@ -1,0 +1,5 @@
+---
+layout: default
+title: Archive
+---
+<section class="interior enter"><h1>Archive</h1><div class="archive">{% assign entries = site.research | concat: site.writing | concat: site.photography | concat: site.poetry | concat: site.music | sort: 'order' %}{% for entry in entries %}{% if entry.published != false %}<a href="{{ entry.url | relative_url }}">{{ entry.title | escape }} <span>→</span></a>{% endif %}{% endfor %}</div></section>

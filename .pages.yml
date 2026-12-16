@@ -1,0 +1,115 @@
+media:
+  input: assets
+  output: /assets
+content:
+- name: profile
+  label: Homepage, About & social links
+  type: file
+  path: _data/profile.yml
+  operations: false
+  fields:
+  - name: tagline
+    type: text
+  - name: intro
+    type: text
+  - name: hero
+    type: image
+  - name: hero_alt
+    type: string
+  - name: caption
+    type: string
+  - name: about
+    type: text
+  - name: about_body
+    type: rich-text
+  - name: social
+    type: object
+    list: true
+    fields:
+    - name: name
+      type: string
+    - name: url
+      type: string
+    - name: enabled
+      type: boolean
+- name: research
+  label: Research
+  type: collection
+  path: _research
+  fields: &id001
+  - name: title
+    type: string
+    required: true
+  - name: summary
+    type: text
+  - name: cover
+    type: image
+  - name: alt
+    type: string
+  - name: featured
+    type: boolean
+    default: false
+  - name: order
+    type: number
+    default: 100
+  - name: published
+    type: boolean
+    default: false
+    description: Enable to display on the public website. Unpublished content is still
+      visible in the public GitHub repository.
+  - name: gallery
+    type: image
+    options:
+      multiple: true
+  - name: body
+    type: rich-text
+  view:
+    fields:
+    - title
+    - published
+    - featured
+    - order
+- name: writing
+  label: Writing
+  type: collection
+  path: _writing
+  fields: *id001
+  view:
+    fields:
+    - title
+    - published
+    - featured
+    - order
+- name: photography
+  label: Photography
+  type: collection
+  path: _photography
+  fields: *id001
+  view:
+    fields:
+    - title
+    - published
+    - featured
+    - order
+- name: poetry
+  label: Poetry
+  type: collection
+  path: _poetry
+  fields: *id001
+  view:
+    fields:
+    - title
+    - published
+    - featured
+    - order
+- name: music
+  label: Music
+  type: collection
+  path: _music
+  fields: *id001
+  view:
+    fields:
+    - title
+    - published
+    - featured
+    - order

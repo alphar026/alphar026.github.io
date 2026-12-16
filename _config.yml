@@ -1,0 +1,47 @@
+title: Carlos Alfaro
+markdown: kramdown
+collections:
+  research:
+    output: true
+    permalink: /research/:name/
+  writing:
+    output: true
+    permalink: /writing/:name/
+  photography:
+    output: true
+    permalink: /photography/:name/
+  poetry:
+    output: true
+    permalink: /poetry/:name/
+  music:
+    output: true
+    permalink: /music/:name/
+defaults:
+- scope:
+    path: ''
+    type: research
+  values:
+    layout: entry
+- scope:
+    path: ''
+    type: writing
+  values:
+    layout: entry
+- scope:
+    path: ''
+    type: photography
+  values:
+    layout: entry
+- scope:
+    path: ''
+    type: poetry
+  values:
+    layout: entry
+- scope:
+    path: ''
+    type: music
+  values:
+    layout: entry
+exclude:
+- README.md
+- Gemfile
