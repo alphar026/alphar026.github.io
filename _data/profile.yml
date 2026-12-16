@@ -1,0 +1,21 @@
+tagline: Artificial intelligence, creativity, images, words, and other curiosities.
+intro: I work on generative AI and its intersection with creativity, while exploring
+  ideas through photography, poetry, music, and writing.
+hero: /assets/hero.jpg
+hero_alt: Illustrative cityscape from the design concept
+caption: Illustrative image · design preview
+about: Artificial intelligence, mathematics and creative exploration.
+about_body: My interests span generative AI, photography, literature and music.
+social:
+- name: LinkedIn
+  url: ''
+  enabled: false
+- name: X
+  url: ''
+  enabled: false
+- name: Instagram
+  url: ''
+  enabled: false
+- name: GitHub
+  url: ''
+  enabled: false

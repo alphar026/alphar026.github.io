@@ -1,0 +1,4 @@
+---
+layout: default
+---
+<article class="interior enter"><a class="label" href="{{ page.collection | append: '.html' | relative_url }}">← {{ page.collection | capitalize }}</a><h1>{{ page.title | escape }}</h1><p class="lead">{{ page.summary | escape }}</p>{% if page.cover and page.cover != blank %}<figure class="frame"><img src="{{ page.cover | relative_url }}" alt="{{ page.alt | escape }}"></figure>{% endif %}<div class="rule"></div><div class="reading">{{ content }}</div>{% for image in page.gallery %}<figure class="frame"><img src="{{ image | relative_url }}" alt="{{ page.title | escape }}" loading="lazy"></figure>{% endfor %}</article>
