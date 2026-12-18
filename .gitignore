@@ -1,0 +1,4 @@
+.atlas-cache/
+__pycache__/
+_site/
+.jekyll-cache/
