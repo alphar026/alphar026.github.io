@@ -143,6 +143,9 @@ content:
     - published
     - featured
     - order
+  format: yaml-frontmatter
+  extension: md
+  filename: '{uuid}.md'
 - name: writing
   label: Writing
   type: collection
@@ -248,6 +251,9 @@ content:
     - published
     - featured
     - order
+  format: yaml-frontmatter
+  extension: md
+  filename: '{uuid}.md'
 - name: photography
   label: Photography
   type: collection
@@ -289,6 +295,8 @@ content:
     - cover
     - title
     - published
+  format: yaml-frontmatter
+  extension: md
 - name: poetry
   label: Poetry
   type: collection
@@ -319,7 +327,7 @@ content:
     options:
       multiple: true
   - name: body
-    type: rich-text
+    type: text
   - name: date
     type: date
     required: true
@@ -394,6 +402,9 @@ content:
     - published
     - featured
     - order
+  format: yaml-frontmatter
+  extension: md
+  filename: '{uuid}.md'
 - name: music
   label: Music
   type: collection
@@ -502,6 +513,9 @@ content:
     - published
     - featured
     - order
+  format: yaml-frontmatter
+  extension: md
+  filename: '{uuid}.md'
 - name: books
   label: Books
   type: collection
@@ -527,6 +541,9 @@ content:
     type: string
   - name: body
     type: rich-text
+  format: yaml-frontmatter
+  extension: md
+  filename: '{uuid}.md'
 - name: learning
   label: Learning
   type: collection
@@ -548,6 +565,9 @@ content:
     type: string
   - name: body
     type: rich-text
+  format: yaml-frontmatter
+  extension: md
+  filename: '{uuid}.md'
 - name: visual-arts
   label: Visual Arts
   type: collection
@@ -571,3 +591,6 @@ content:
     type: string
   - name: body
     type: rich-text
+  format: yaml-frontmatter
+  extension: md
+  filename: '{uuid}.md'

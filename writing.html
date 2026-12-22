@@ -3,4 +3,4 @@ layout: default
 title: Essays
 collection_name: writing
 ---
-<section class="essay-room enter"><h1>Essays</h1><div class="essay-index">{% assign entries = site.writing | sort: 'order' %}{% for entry in entries %}{% if entry.published == true %}<article><a href="{{ entry.url | relative_url }}"><h2>{{ entry.title | escape }}</h2><p>{{ entry.summary | escape }}</p><span aria-hidden="true">↗</span></a></article>{% endif %}{% endfor %}</div></section>
+<section class="essay-room enter"><div class="essay-index">{% assign entries = site.writing | sort: 'order' %}{% for entry in entries %}{% if entry.published == true %}<article><a href="{{ entry.url | relative_url }}">{% if entry.cover and entry.cover != blank %}<img class="essay-cover" src="{{ entry.cover | relative_url }}" alt="{{ entry.alt | escape }}">{% endif %}<h2>{{ entry.title | escape }}</h2><p>{{ entry.summary | escape }}</p><span aria-hidden="true">↗</span></a></article>{% endif %}{% endfor %}</div></section>

@@ -3,4 +3,4 @@ layout: default
 title: Poetry
 collection_name: poetry
 ---
-<section class="poetry-room enter"><h1>Poetry</h1>{% assign entries = site.poetry | sort: 'order' %}{% for entry in entries %}{% if entry.published == true %}<article class="poem-fragment"><a href="{{ entry.url | relative_url }}"><h2>{{ entry.title | escape }}</h2><p>{{ entry.summary | escape }}</p></a></article>{% endif %}{% endfor %}</section>
+<section class="poetry-room enter">{% assign entries = site.poetry | sort: 'order' %}{% for entry in entries %}{% if entry.published == true %}<article class="poem-fragment"><a href="{{ entry.url | relative_url }}"><h2>{{ entry.title | escape }}</h2><div class="poem-text">{{ entry.content | escape }}</div></a></article>{% endif %}{% endfor %}</section>

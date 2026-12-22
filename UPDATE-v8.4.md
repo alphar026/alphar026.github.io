@@ -1,0 +1,2 @@
+# v8.4
+Overlay over v8.3. Copy only files in the update ZIP. Preserve all collections, assets/media and assets/atlas. Explicit Markdown frontmatter format and extension for all CMS collections; UUID filenames independent of title. Verify by creating an untitled photo in Pages CMS after deployment. Live CMS save and Jekyll rendering have not been tested. Studio remains local draft/export; use Pages CMS to publish. No HEIC conversion or direct Studio publishing implemented.

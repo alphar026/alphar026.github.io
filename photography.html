@@ -1,9 +1,10 @@
 ---
 layout: default
+collection_name: photography
 title: Photography
 ---
 <section class="photo-portfolio" aria-label="Photography">
-<h1>Photography</h1>
+
 <div class="photo-grid" data-photo-grid>
 {% assign entries = site.photography | sort: 'order' %}
 {% for entry in entries %}{% if entry.published == true and entry.alt != "Illustrative design preview, not original work" %}
