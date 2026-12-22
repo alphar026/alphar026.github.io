@@ -3,6 +3,7 @@ layout: default
 title: Poetry
 collection_name: poetry
 ---
+<link rel="stylesheet" href="{{ '/assets/atelier-public.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <link rel="stylesheet" href="{{ '/assets/poetry-room.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <section class="verse-room" data-verse-room>
 {% assign entries = site.poetry | where: 'published', true | sort: 'order' %}
@@ -11,10 +12,11 @@ collection_name: poetry
 <section data-panel="index" hidden><div class="verse-index" data-index></div></section>
 <section data-panel="read" hidden><div class="verse-reader">
 {% for entry in entries %}{% unless entry.path == '_poetry/introduction.md' %}
-<article data-poem hidden data-title="{{ entry.title | escape }}" data-author="{{ entry.author | escape }}" data-themes="{{ entry.themes | join: '|' | escape }}">
-<div class="verse-left"><span class="verse-number"></span><h1>{{ entry.title | escape }}</h1>{% if entry.author != blank %}<p class="verse-author">{{ entry.author | escape }}</p>{% endif %}{% if entry.source != blank %}<p class="verse-source">{{ entry.source | escape }}</p>{% endif %}{% if entry.reflection != blank %}<details class="verse-margin"><summary>Marginalia +</summary><div>{{ entry.reflection | escape | newline_to_br }}</div></details>{% endif %}</div>
-<div class="verse-text" lang="{{ entry.language | default: 'es' | escape }}">{% if entry.poem != blank %}{{ entry.poem | escape }}{% elsif entry.body != blank %}{{ entry.body | escape }}{% else %}{{ entry.content | strip_html | escape }}{% endif %}</div>
+{% assign poem_text = entry.poem | default: entry.body | default: entry.content | default: entry.summary %}{% assign reflection = entry.reflection | default: "" | strip %}{% assign author = entry.author | default: "" | strip %}
+<article data-poem hidden class="atelier-verse {% if entry.atelier_poetry_mode == 'book' or entry.atelier_poetry_mode == 'photo' %} atelier-image-poem{% endif %}" data-font="{{ entry.atelier_font | escape }}" data-size="{{ entry.atelier_size | escape }}" data-leading="{{ entry.atelier_leading | escape }}" data-align="{{ entry.atelier_align | escape }}" data-title="{{ entry.title | escape }}" data-author="{{ entry.author | escape }}" data-themes="{{ entry.themes | join: '|' | escape }}">
+<div class="verse-left"><span class="verse-number"></span><h1>{{ entry.title | escape }}</h1>{% if author.size > 0 %}<p class="verse-author">{{ entry.author | escape }}</p>{% endif %}{% if entry.source and entry.source != empty %}<p class="verse-source">{{ entry.source | escape }}</p>{% endif %}{% if reflection.size > 0 %}<details class="verse-margin"><summary>Marginalia +</summary><div>{{ entry.reflection | escape | newline_to_br }}</div></details>{% endif %}</div>
+{% include atelier-poem.html entry=entry %}
 </article>{% endunless %}{% endfor %}
 </div><nav class="verse-turn"><button data-prev>←</button><span data-count aria-live="polite"></span><button data-next>→</button></nav></section>
 <noscript><p>Enable JavaScript to explore the anthology.</p><style>.verse-room [data-panel=read],.verse-room [data-poem]{display:block!important}</style></noscript>
-</section><script defer src="{{ '/assets/poetry-room.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+</section><script defer src="{{ '/assets/atelier-public.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script><script defer src="{{ '/assets/poetry-room.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

@@ -1,0 +1,13 @@
+{% assign ep = include.entry %}
+{% capture verse %}{% if ep.poem and ep.poem != empty %}{{ ep.poem }}{% elsif ep.body and ep.body != empty %}{{ ep.body }}{% else %}{{ ep.content | replace: '<br />', ' ' | strip_html }}{% endif %}{% endcapture %}
+<div class="atelier-poem-content">
+{% if ep.atelier_poetry_mode == 'book' %}
+<figure class="atelier-book"><img src="{{ '/assets/atelier-book-scene.png' | relative_url }}" alt="" loading="lazy"><div class="atelier-print" aria-hidden="true"><small>{{ ep.title | escape }}</small>{{ verse | escape }}</div></figure><p class="atelier-credit">Editorial recreation · not an original edition</p>
+<details class="atelier-readable"><summary>Read the text</summary><div class="verse-text" lang="{{ ep.language | default: 'es' | escape }}">{{ verse | escape }}</div></details>
+{% elsif ep.atelier_poetry_mode == 'photo' and ep.cover != blank %}
+<figure class="atelier-page-photo"><img src="{{ ep.cover | relative_url | escape }}" alt="{{ ep.alt | default: 'Photograph of a book page' | escape }}" loading="lazy"></figure>
+{% if verse != blank %}<details class="atelier-readable"><summary>Read the text</summary><div class="verse-text" lang="{{ ep.language | default: 'es' | escape }}">{{ verse | escape }}</div></details>{% else %}<div class="verse-text" hidden></div>{% endif %}
+{% else %}
+<div class="verse-text" lang="{{ ep.language | default: 'es' | escape }}">{{ verse | escape }}</div>
+{% endif %}
+</div>

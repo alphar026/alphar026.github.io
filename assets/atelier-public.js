@@ -1,0 +1,4 @@
+(()=>{const clamp=(v,a,b,d)=>Number.isFinite(parseFloat(v))?Math.max(a,Math.min(b,Number(v))):d;
+for(const e of document.querySelectorAll('.atelier-verse')){const d=e.dataset;if(!d.font)continue;const allowed=['Georgia','Times New Roman','Arial','Instrument Serif'];e.style.setProperty('--atelier-font',allowed.includes(d.font)?'"'+d.font+'"':'Georgia');e.style.setProperty('--atelier-size',clamp(d.size,14,28,19)+'px');e.style.setProperty('--atelier-leading',clamp(d.leading,1.1,2.2,1.7));e.style.setProperty('--atelier-align',['left','center','right'].includes(d.align)?d.align:'left');e.style.setProperty('--atelier-book-size',clamp(d.size,14,28,19)*.115+'cqw')}
+for(const e of document.querySelectorAll('.atelier-photo-series'))e.style.setProperty('--atelier-gap',clamp(e.dataset.gap,4,80,24)+'px');
+})();

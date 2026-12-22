@@ -3,14 +3,19 @@ layout: default
 collection_name: photography
 title: Photography
 ---
+<link rel="stylesheet" href="{{ '/assets/atelier-public.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <section class="photo-portfolio" aria-label="Photography">
 
 <div class="photo-grid" data-photo-grid>
 {% assign entries = site.photography | sort: 'order' %}
 {% for entry in entries %}{% if entry.published == true and entry.alt != "Illustrative design preview, not original work" %}
+{% if entry.atelier_layout and entry.atelier_layout != blank %}<div class="atelier-photo-series {{ entry.atelier_layout | escape }}" data-gap="{{ entry.atelier_gap | escape }}">{% endif %}
 {% if entry.cover and entry.cover != blank %}{% include photo.html image=entry.cover alt=entry.alt %}{% endif %}
 {% for image in entry.gallery %}{% unless image == entry.cover %}{% include photo.html image=image alt=entry.alt %}{% endunless %}{% endfor %}
+{% if entry.atelier_layout and entry.atelier_layout != blank %}</div>{% endif %}
 {% endif %}{% endfor %}
 </div>
 </section>
 {% include photo-viewer.html %}
+
+<script defer src="{{ '/assets/atelier-public.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
