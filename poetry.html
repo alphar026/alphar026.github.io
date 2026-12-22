@@ -3,4 +3,5 @@ layout: default
 title: Poetry
 collection_name: poetry
 ---
-<section class="poetry-room enter">{% assign entries = site.poetry | sort: 'order' %}{% for entry in entries %}{% if entry.published == true %}<article class="poem-fragment"><a href="{{ entry.url | relative_url }}"><h2>{{ entry.title | escape }}</h2><div class="poem-text">{{ entry.content | escape }}</div></a></article>{% endif %}{% endfor %}</section>
+<section class="poetry-room" data-book>{% assign entries = site.poetry | where: 'published', true | sort: 'order' %}{% for entry in entries %}<article class="poem-fragment" data-page>{% if entry.title != blank %}<h2>{{ entry.title | escape }}</h2>{% endif %}<div class="poem-text">{{ entry.content | escape }}</div></article>{% endfor %}{% if entries.size == 0 %}<p class="room-empty">No poems published yet.</p>{% else %}<div class="page-turn"><button data-prev aria-label="Previous poem">‹</button><span data-count aria-live="polite"></span><button data-next aria-label="Next poem">›</button></div>{% endif %}</section>
+<script defer src="{{ '/assets/rooms.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

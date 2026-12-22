@@ -1,6 +1,7 @@
 ---
 layout: default
-collection_name: research
 title: AI & Research
+collection_name: research
 ---
-<section class="research-portfolio"><div class="research-grid">{% assign entries = site.research | sort: 'order' %}{% for entry in entries %}{% if entry.published == true %}<article><a href="{{ entry.url | relative_url }}">{% if entry.cover and entry.cover != blank and entry.alt != "Illustrative design preview, not original work" %}<img loading="lazy" src="{{ entry.cover | relative_url }}" alt="{{ entry.alt | escape }}">{% endif %}<h2>{{ entry.title | escape }}</h2><p>{{ entry.summary | escape }}</p></a></article>{% endif %}{% endfor %}</div></section>
+<section class="research-portfolio"><div class="research-grid">{% assign entries = site.research | where: 'published', true | sort: 'order' %}{% for entry in entries %}<article><div><small>{{ entry.subject | escape }}</small><h2><a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a></h2><p>{{ entry.summary | escape }}</p><a href="{{ entry.url | relative_url }}">Methodology · Results ↗</a></div><div>{% if entry.cover != blank and entry.alt != 'Illustrative design preview, not original work' %}<img src="{{ entry.cover | relative_url }}" alt="{{ entry.alt | escape }}">{% endif %}{% if entry.video != blank %}<video controls width="100%" src="{{ entry.video | relative_url }}"></video>{% endif %}</div></article>{% endfor %}{% if entries.size == 0 %}<p class="room-empty">No research projects published yet.</p>{% endif %}</div></section>
+<script defer src="{{ '/assets/rooms.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
