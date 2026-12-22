@@ -21,7 +21,7 @@ defaults:
     path: ''
     type: research
   values:
-    layout: entry
+    layout: research
 - scope:
     path: ''
     type: writing

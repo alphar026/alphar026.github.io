@@ -33,7 +33,7 @@ content:
     - name: enabled
       type: boolean
 - name: research
-  label: Research
+  label: AI & Research
   type: collection
   path: _research
   fields:
@@ -61,6 +61,12 @@ content:
     type: image
     options:
       multiple: true
+  - name: methodology
+    type: text
+    description: Research methods and experimental setup (Markdown).
+  - name: results
+    type: text
+    description: Findings and interpretation (Markdown).
   - name: body
     type: rich-text
   - name: date

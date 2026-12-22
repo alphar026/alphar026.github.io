@@ -324,7 +324,7 @@ function syncStatus(){
  canvas.dataset.transition=transition?(transition.duration===RESET_FADE_FRAMES?'return':'advance'):'none';
 }
 function dateLabel(i){if(i===0)return 'Origin';const d=new Date(hist[i-1].at);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-function meta(s,i){date.textContent=dateLabel(i);slider.value=i;slider.setAttribute('aria-valuetext',date.textContent);}
+function meta(s,i){canvas.dataset.date=dateLabel(i);}
 // Navigation is an independent overlay: never changes the semantic field.
 
 
@@ -394,16 +394,16 @@ function getState(i){
 const yieldUI=()=>new Promise(r=>setTimeout(r,0));
 function prefetchNext(){if(replaying&&sequenceCursor<sequence.length-1)getState(sequence[sequenceCursor+1]).catch(()=>{})}
 function display(s,i,prior,fade){
- reset(s);choice=i;memoryIndices=prior;transition=fade;meta(s,i);updatePortals(s);ready=true;loading=false;for(const k of layerCache.keys())if(layerCache.size>18&&!memoryIndices.includes(k))layerCache.delete(k);syncStatus();draw();
+ reset(s);choice=i;memoryIndices=prior;transition=fade;meta(s,i);updatePortals(s);ready=true;loading=false;canvas.dataset.loading='false';for(const k of layerCache.keys())if(layerCache.size>18&&!memoryIndices.includes(k))layerCache.delete(k);syncStatus();draw();
 }
 function failed(err,token){
  if(token!==loadToken)return;
- loading=false;replaying=false;transition=null;date.textContent='State unavailable';syncStatus();console.warn(err);
+ loading=false;replaying=false;transition=null;canvas.dataset.error='State unavailable';syncStatus();console.warn(err);
 }
 // A manual jump reconstructs the same inscription frame for any missing historical layer.
 // No future layer is ever visible; a backward jump removes the later inscriptions.
 async function select(i,resume=!reducedMotion.matches){
- const token=++loadToken;replaying=false;sequence=[];loading=true;transition=null;slider.value=i;date.textContent='Loading…';
+ const token=++loadToken;replaying=false;sequence=[];loading=true;transition=null;canvas.dataset.loading='true';
  const prior=sample(i).slice(0,-1);
  try{
   const missing=prior.filter(k=>!layerCache.has(k));
@@ -422,7 +422,7 @@ async function select(i,resume=!reducedMotion.matches){
 async function startReplay(){
  if(!hist.length)return;
  const token=++loadToken;
- sequence=sample(hist.length);sequenceCursor=0;replaying=sequence.length>1;loading=true;paused=reducedMotion.matches;memoryIndices=[];transition=null;date.textContent='Loading…';
+ sequence=sample(hist.length);sequenceCursor=0;replaying=sequence.length>1;loading=true;paused=reducedMotion.matches;memoryIndices=[];transition=null;canvas.dataset.loading='true';
  try{
   const i=sequence[0],s=await getState(i);if(token!==loadToken)return;
   display(s,i,[],null);prefetchNext();
@@ -455,17 +455,13 @@ async function restartCycle(){
  }catch(err){failed(err,token)}
 }
 
-slider.addEventListener('pointerdown',()=>{scrubbing=true});
-window.addEventListener('pointerup',()=>{scrubbing=false});
-window.addEventListener('pointercancel',()=>{scrubbing=false});
-slider.addEventListener('input',()=>select(Number(slider.value),false));
 reducedMotion.addEventListener('change',e=>{
  if(e.matches){paused=true;select(hist.length,false)}
- else{paused=false;syncStatus()}
+ else{paused=false;startReplay()}
 });
 (async()=>{try{
  let index=window.atlasPreview?.index;if(!index){const r=await fetch(canvas.dataset.index,{cache:"no-cache"});if(!r.ok)throw Error('HTTP '+r.status);index=await r.json()}
- hist=index.history;slider.max=hist.length;slider.disabled=!hist.length;
- await select(hist.length,false);
- }catch(e){date.textContent='Archive unavailable';slider.disabled=true;console.warn(e)}})();
+ hist=index.history||[];
+ if(reducedMotion.matches||!hist.length) await select(hist.length,false); else await startReplay();
+ }catch(e){canvas.dataset.error='Archive unavailable';await select(0,false);console.warn(e)}})();
 })();
