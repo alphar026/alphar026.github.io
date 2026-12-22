@@ -144,8 +144,7 @@ content:
     - featured
     - order
   format: yaml-frontmatter
-  extension: md
-  filename: '{uuid}.md'
+  filename: '{year}-{month}-{day}-{hour}-{minute}-{second}.md'
 - name: writing
   label: Writing
   type: collection
@@ -252,13 +251,12 @@ content:
     - featured
     - order
   format: yaml-frontmatter
-  extension: md
-  filename: '{uuid}.md'
+  filename: '{year}-{month}-{day}-{hour}-{minute}-{second}.md'
 - name: photography
   label: Photography
   type: collection
   path: _photography
-  filename: '{uuid}.md'
+  filename: '{year}-{month}-{day}-{hour}-{minute}-{second}.md'
   fields:
   - name: cover
     label: Photograph
@@ -296,7 +294,6 @@ content:
     - title
     - published
   format: yaml-frontmatter
-  extension: md
 - name: poetry
   label: Poetry
   type: collection
@@ -403,8 +400,7 @@ content:
     - featured
     - order
   format: yaml-frontmatter
-  extension: md
-  filename: '{uuid}.md'
+  filename: '{year}-{month}-{day}-{hour}-{minute}-{second}.md'
 - name: music
   label: Music
   type: collection
@@ -514,8 +510,7 @@ content:
     - featured
     - order
   format: yaml-frontmatter
-  extension: md
-  filename: '{uuid}.md'
+  filename: '{year}-{month}-{day}-{hour}-{minute}-{second}.md'
 - name: books
   label: Books
   type: collection
@@ -542,8 +537,7 @@ content:
   - name: body
     type: rich-text
   format: yaml-frontmatter
-  extension: md
-  filename: '{uuid}.md'
+  filename: '{year}-{month}-{day}-{hour}-{minute}-{second}.md'
 - name: learning
   label: Learning
   type: collection
@@ -566,8 +560,7 @@ content:
   - name: body
     type: rich-text
   format: yaml-frontmatter
-  extension: md
-  filename: '{uuid}.md'
+  filename: '{year}-{month}-{day}-{hour}-{minute}-{second}.md'
 - name: visual-arts
   label: Visual Arts
   type: collection
@@ -592,5 +585,4 @@ content:
   - name: body
     type: rich-text
   format: yaml-frontmatter
-  extension: md
-  filename: '{uuid}.md'
+  filename: '{year}-{month}-{day}-{hour}-{minute}-{second}.md'
