@@ -24,13 +24,13 @@ def digest(obj):
     return hashlib.sha256(json.dumps(obj,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
 def entries(root):
     out=[]
-    for category in CATEGORIES:
+    for category in (yaml.safe_load((root/"_config.yml").read_text(encoding="utf-8")).get("collections") or CATEGORIES):
         for f in sorted((root/("_"+category)).rglob("*.md")):
             parts=re.split(r"^---\s*$",f.read_text(encoding="utf-8"),maxsplit=2,flags=re.M)
             if len(parts)!=3: continue
             m=yaml.safe_load(parts[1]) or {}
             if m.get("published") is not True: continue
-            title=str(m.get("title",f.stem))
+            title=str(m.get("title") or ("Untitled photograph" if category=="photography" else f.stem))
             text="\n".join([title,str(m.get("summary") or ""),str(m.get("semantic_description") or ""),str(m.get("transcript") or ""),parts[2]])
             out.append(dict(id=f.relative_to(root).as_posix(), title=title, category=category,date=str(m.get("date") or "")[:10],url=f"/{category}/{f.stem}/",text=text,metadata={k:m.get(k) for k in ("cover","gallery","audio","video","format","featured","order","alt")},manual=m.get("connections") or [],reject=m.get("rejected_connections") or [],typed=m.get("typed_connections") or []))
     return sorted(out,key=lambda x:x["id"])

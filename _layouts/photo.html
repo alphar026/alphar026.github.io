@@ -1,0 +1,5 @@
+---
+layout: default
+---
+<section class="photo-portfolio"><a class="label" href="{{ '/photography.html' | relative_url }}">← Photography</a><div class="photo-grid" data-photo-grid>{% if page.cover and page.cover != blank %}{% include photo.html image=page.cover alt=page.alt %}{% endif %}{% for image in page.gallery %}{% unless image == page.cover %}{% include photo.html image=image alt=page.alt %}{% endunless %}{% endfor %}</div></section>
+{% include photo-viewer.html %}

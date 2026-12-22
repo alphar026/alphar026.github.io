@@ -3,12 +3,15 @@
 (()=>{
 'use strict';
 const canvas=document.querySelector('#atlas');if(!canvas)return;
-let ctx=canvas.getContext('2d'); const ink='#252722', paper='#F0EDE4';
+let ctx=canvas.getContext('2d'); const ink='#252722', paper='#EFEBE1';
 const relationColors={contradiction:'#A33E32',opposition:'#A33E32',entailment:'#365A78',equivalence:'#365A78',support:'#365A78',analogy:'#B49643',complementarity:'#61745C',extension:'#706083',influence:'#706083',reference:'#706083'};
 const special=['contradiction','opposition','analogy','complementarity','extension','influence','reference','entailment','equivalence','support'];
 function types(e){return (e.relations||[]).map(r=>r.type)}
-const colors={research:'#365A78',writing:'#A33E32',photography:'#D0A535',poetry:'#706083',music:'#61745C'};
+const colors={photography:'#788873',research:'#77738d',poetry:'#ad8c43',writing:'#a75f56',music:'#536f87',learning:'#72968b',cinema:'#9e6d58',books:'#897b5b',travel:'#7796a4','visual-arts':'#a27979'};
 const slider=document.querySelector('#atlas-time'), date=document.querySelector('#atlas-date'), count=document.querySelector('#atlas-count'), details=document.querySelector('#atlas-details');
+const portals=[...document.querySelectorAll('.atlas-portal')];
+const fallback=portals.map((_,i)=>[.5+.31*Math.cos(i*2.39996),.5+.32*Math.sin(i*2.39996)]);
+for(const a of portals)if(!colors[a.dataset.discipline])colors[a.dataset.discipline]=a.dataset.color||["#648e83","#986b50","#897b5b","#77738d"][Object.keys(colors).length%4];
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let W=0,H=0,seed=1,sites=[],cells=[],dual=[],triangles=[],links=[],fronts=[],particles=[],dots=[],focuses=[],relationTraces=[],time=0,frame=0,hist=[],data=null,choice=0,loadToken=0,paused=reducedMotion.matches,visible=true;
 const MAX_STAGES=8, INSCRIPTION_FRAME=86, FADE_FRAMES=15, PRESENT_FRAME=166, RESET_FADE_FRAMES=34;
@@ -93,7 +96,7 @@ function reset(snap){
   e.bias=.65*Math.tanh((b.score-a.score)*.28)+.40*Math.sin(b.phase-a.phase)+.48*Math.tanh(e.directed);
   e.channels=e.rest>.15?Math.min(1.25,Math.log1p(e.weight)*.45):.15;
  }
- const maxFocus=Math.min(sites.length,Math.max(2,Math.min(7,Math.round(1.5+Math.sqrt(sites.length)))));
+ const maxFocus=Math.min(sites.length,Math.max(2,Math.min(5,Math.round(Math.sqrt(sites.length)))));
  const chosen=[];
  while(chosen.length<maxFocus){let best=-1,score=-Infinity;
   for(let i=0;i<sites.length;i++){if(chosen.includes(i))continue;const a=sites[i],near=chosen.length?Math.min(...chosen.map(j=>Math.sqrt(dist(a,sites[j])))):1;
@@ -102,7 +105,7 @@ function reset(snap){
   if(best<0)break;chosen.push(best);
  }
  const largest=Math.max(...sites.map(a=>a.score),1);
- focuses=chosen.map((i,rank)=>{const a=sites[i];a.focus=true;a.rank=rank;a.power=.52+1.27*(a.score/largest)*Math.pow(.87,rank);a.reach=.105+.095*(a.score/largest)+.027*Math.sin(a.phase);a.stretch=.75+1.0*(.5+.5*Math.cos(a.phase));
+ focuses=chosen.map((i,rank)=>{const a=sites[i];a.focus=true;a.rank=rank;a.power=.52+1.27*(a.score/largest)*Math.pow(.87,rank);a.reach=.15+.15*(a.score/largest)+.045*Math.sin(a.phase);a.stretch=.75+1.0*(.5+.5*Math.cos(a.phase));
   // Independent orientation, tilt and depth projection of each local attractor.
   a.pitch=.25+1.15*(.5+.5*Math.sin(a.phase*.91));return i});
  // Unequal differential-growth fronts form only around dominant territories.
@@ -157,7 +160,7 @@ function lorenz(s){
 }
 const gx=37,gy=30,grid=new Float32Array(gx*gy*2);
 function directField(x,y){
- let u=.008*Math.sin(y*13+x*5+time*.38)+.008*Math.cos(x*8-y*8),v=.010*Math.cos(x*12-y*4-time*.29)+.007*Math.sin(y*7+x*7);
+ let u=.023*Math.sin(y*8+x*4+time*.12)+.016*Math.cos(x*7-y*9),v=.025*Math.cos(x*9-y*5-time*.11)+.014*Math.sin(y*8+x*6);
  for(const s of sites){
   // Nonstationary, anisotropic local field: the Lorenz orbit displaces its centre,
   // and angular shear gives neighboring vortices different morphologies.
@@ -215,89 +218,58 @@ function sceneColor(col){
 }
 function path(p,col,width=.65,close=false,fill=null){if(p.length<2)return;ctx.beginPath();p.forEach((a,i)=>i?ctx.lineTo(a.x*W,a.y*H):ctx.moveTo(a.x*W,a.y*H));if(close)ctx.closePath();if(fill&&!memoryMode){ctx.fillStyle=fill;ctx.fill()}ctx.lineWidth=width;ctx.strokeStyle=sceneColor(col);ctx.stroke()}
 function dot(x,y,r,col){ctx.beginPath();ctx.arc(x*W,y*H,r,0,TAU);ctx.fillStyle=sceneColor(col);ctx.fill()}
+// Shared visual renderer: approved field grammar, independent of semantic coordinates.
+const artAnchors={photography:[315,500,-105,-42],research:[775,465,65,-65],poetry:[420,640,-40,75],writing:[640,190,80,-80],music:[950,690,65,60],learning:[365,165,-80,-45],cinema:[950,340,75,-60],books:[590,760,-10,60],travel:[180,310,-30,-60],'visual-arts':[1050,150,-25,-55]};
+let artCache=null,artKey='',artStreams=[],motionClock=0;
+function artAnchor(a,i){return artAnchors[a.dataset.discipline]||[600+390*Math.cos(i*2.39996),455+300*Math.sin(i*2.39996),0,-35]}
+function artBackground(){
+ const key=portals.map(a=>a.dataset.discipline).join('|');if(artCache&&artKey===key)return artCache;
+ artStreams=[];const bitmap=document.createElement('canvas');bitmap.width=1200;bitmap.height=910;const c=bitmap.getContext('2d');let seed=82931;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const palette=['#797d73','#a65f57','#b59b58','#657b88','#999487'];
+ const vortices=[[365,370,1.8],[660,190,-1.5],[535,640,1.5],[800,460,-.6],[1020,590,1.2]];
+ portals.forEach((a,i)=>{if(!['photography','research','poetry','writing','music'].includes(a.dataset.discipline)){const [x,y]=artAnchor(a,i);vortices.push([x,y,i%2?.75:-.65])}});
+ function fieldAt(x,y){let u=.48+.24*Math.sin(y/120+x/300),v=.1+.38*Math.sin(x/160-y/250);for(const [a,b,s] of vortices){let dx=x-a,dy=y-b,k=s*13000/(dx*dx+dy*dy+1600);u-=dy*k/40;v+=dx*k/40}return [u,v]}
+ function stream(x,y,n,dir){let p=[];for(let j=0;j<n;j++){if(x<-60||x>1260||y<-60||y>970)break;p.push([x,y]);let [u,v]=fieldAt(x,y),d=Math.hypot(u,v)||1;x+=dir*u/d*4.3;y+=dir*v/d*4.3}return p}
+ function line(p,col,w,alpha){if(p.length<2)return;artStreams.push({p,col,w,alpha})}
+ function dot(x,y,r,col,alpha){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.globalAlpha=alpha;c.fill();c.globalAlpha=1}
+ function poly(p,col,alpha){c.beginPath();c.moveTo(...p[0]);p.slice(1).forEach(q=>c.lineTo(...q));c.closePath();c.fillStyle=col;c.globalAlpha=alpha;c.fill();c.strokeStyle=col;c.globalAlpha=alpha*2;c.lineWidth=1;c.stroke();c.globalAlpha=1}
+ for(let i=0;i<8500;i++)dot(r()*1200,r()*910,r()*.6,'#8c877b',.025+r()*.045);
+ poly([[590,370],[910,394],[945,500],[800,625],[625,570]],'#898198',.15);poly([[210,465],[320,525],[220,685],[185,620]],'#b4776c',.15);poly([[230,580],[345,608],[255,700]],'#718c99',.16);
+ for(let i=0;i<240;i++){let x=r()*1200,y=r()*910;if(Math.hypot((x-560)/1.2,y-480)>440&&r()<.7)continue;let col=palette[Math.floor(r()*palette.length)];line(stream(x,y,Math.floor(15+r()*120),r()>.5?1:-1),col,.35+r()*.65,.07+r()*.19)}
+ const seeds=[[365,370,52,1],[660,190,100,-1],[535,640,48,1],[800,460,125,-1],[1020,590,70,1]];vortices.slice(5).forEach(([x,y,s])=>seeds.push([x,y,48,Math.sign(s)]));
+ seeds.forEach(([x,y,rad,dir],k)=>{for(let j=0;j<22;j++){let a=j*.27+k*.8,rr=rad*(.45+j/24);line(stream(x+Math.cos(a)*rr,y+Math.sin(a)*rr,35+j*5,dir),j%7===0?'#a65f57':j%5===0?'#617b88':'#797d73',j%7===0?1.7:.55+j%3*.25,j%7===0?.55:.12+j%4*.07)}});
+ for(let i=0;i<280;i++)dot(r()*1200,r()*910,.5+r()*1.5,palette[i%5],.1+r()*.45);
+ artKey=key;artCache=bitmap;return bitmap;
+}
 function renderScene(){
- if(!W||!H)return;ctx.lineCap='round';ctx.lineJoin='round';
- if(!sites.length)return;
- const n=sites.length;
- // Select nonuniform angular territories, without drawing a uniform Voronoi tessellation.
- const faces=triangles.filter(t=>t.area>.0025&&t.area<.050).sort((a,b)=>(b.score*Math.sqrt(b.area))-(a.score*Math.sqrt(a.area))).slice(0,Math.min(4,Math.max(1,Math.floor(n/6))));
- for(let j=0;j<faces.length;j++){const t=faces[j],a=sites[t.i],b=sites[t.j],c=sites[t.k],col=j%2===0?a.col:b.col;
-  path([a,b,c],ink+'43',.72,true,col+(j===0?'2c':'17'))}
- // Only actual portions of selected Voronoi boundaries, chosen by local geometry.
- for(const i of focuses.slice(0,3)){
-  const a=sites[i],p=cells[i]||[];
-  for(let j=0;j<p.length;j++){const b=p[j],c=p[(j+1)%p.length],mid={x:(b.x+c.x)/2,y:(b.y+c.y)/2};
-   if(dist(a,mid)<.13&&dist(b,c)<.38&&!((Math.abs(b.x-c.x)<1e-8&&(b.x<.04||b.x>.96))||(Math.abs(b.y-c.y)<1e-8&&(b.y<.04||b.y>.96))))path([b,c],a.col+'39',.68)}
- }
- // Sparse true triangulation and long, meaningful semantic bridges. Avoid uniform mesh.
- for(const [i,j] of dual){const a=sites[i],b=sites[j];if(dist(a,b)<.027&&(a.focus||b.focus))path([a,b],ink+'32',.6)}
- const visibleLinks=[...links].sort((a,b)=>b.salience-a.salience).slice(0,Math.min(32,Math.max(6,n*2)));
- for(let j=0;j<visibleLinks.length;j++){const e=visibleLinks[j],a=sites[e.a],b=sites[e.b],r=Math.sqrt(dist(a,b)),primary=j<4||e.manual;
-  const typ=e.type,col=relationColors[typ],isTension=e.tension>0.01;
-  if(isTension){ // visual discontinuity is restrained; mechanics above also change.
-   ctx.setLineDash([3,4]);path([a,b],relationColors.contradiction+(primary?'a0':'65'),primary?1.14:.66);ctx.setLineDash([]);
-   const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=(b.x-a.x)/(r||1),dy=(b.y-a.y)/(r||1);
-   path([{x:mx-dy*.009,y:my+dx*.009},{x:mx+dy*.009,y:my-dx*.009}],relationColors.contradiction+'90',.83);
-  }else if(col&&primary){path([a,b],col+'a0',1.08)}
-  else path([a,b],primary?(j===1?a.col+'90':ink+'66'):ink+(r>.28?'32':'26'),primary?1.05:.54);
-  if(Math.abs(e.directed)>.25&&primary&&!memoryMode){const from=e.directed>0?a:b,to=e.directed>0?b:a,dx=(to.x-from.x)/(r||1),dy=(to.y-from.y)/(r||1),x=from.x+.68*(to.x-from.x),y=from.y+.68*(to.y-from.y);
-   path([{x:x-dx*.014-dy*.006,y:y-dy*.014+dx*.006},{x,y},{x:x-dx*.014+dy*.006,y:y-dy*.014-dx*.006}],(col||ink)+'a3',.8)}
-  if(typ==='analogy'&&primary){const dx=b.x-a.x,dy=b.y-a.y;
-   path([a,{x:(a.x+b.x)/2-dy*.12,y:(a.y+b.y)/2+dx*.12},b],relationColors.analogy+'76',.66)}
- }
- // Exact typed entry-to-entry traces, not invented geometric relationships.
- // A restrained, bounded accent set preserves the major composition and its negative space.
- for(const e of relationTraces){
-  const p=z=>{const a=sites[z.site];return{x:a.x+z.dx,y:a.y+z.dy}},a=p(e.a),b=p(e.b),dx=b.x-a.x,dy=b.y-a.y,r=Math.hypot(dx,dy);if(r<.007)continue;
-  const c=relationColors[e.type]||ink,alpha=e.source==='llm_suggestion'?'70':'ba';
-  if(e.type==='contradiction'||e.type==='opposition'){
-   ctx.setLineDash([2.5,3.6]);path([a,b],c+alpha,.85);ctx.setLineDash([]);
-   const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};path([{x:m.x-dy/r*.008,y:m.y+dx/r*.008},{x:m.x+dy/r*.008,y:m.y-dx/r*.008}],c+alpha,.85);
-  }else if(e.type==='analogy'||e.type==='complementarity'){
-   const off=.11;path([a,{x:(a.x+b.x)/2-dy*off,y:(a.y+b.y)/2+dx*off},b],c+alpha,.85);
-  }else path([a,b],c+alpha,.85);
-  if(e.directed){const x=a.x+.72*dx,y=a.y+.72*dy;
-   path([{x:x-dx/r*.012-dy/r*.005,y:y-dy/r*.012+dx/r*.005},{x,y},{x:x-dx/r*.012+dy/r*.005,y:y-dy/r*.012-dx/r*.005}],c+alpha,.75)}
- }
- // A few wider trajectories follow the shared field along long semantic bridges.
- // Integrate both directions from offset points near the actual edge, not a template curve.
- const bridges=visibleLinks.filter(e=>e.rest>.18).slice(0,6);
- for(let j=0;j<bridges.length;j++){
-  const e=bridges[j],a=sites[e.a],b=sites[e.b],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,t=.22+.11*(j%4),offset=(j%2===0?1:-1)*(.022+.012*(j%3));
-  const base={x:a.x+dx*t-dy/len*offset,y:a.y+dy*t+dx/len*offset};
-  const integrate=(dir,steps)=>{let x=base.x,y=base.y,out=[];for(let q=0;q<steps;q++){if(x<.025||x>.975||y<.025||y>.975)break;out.push({x,y});const [u,v]=field(x,y),h=.066*dir,[u2,v2]=field(x+u*h*.5,y+v*h*.5);x+=u2*h;y+=v2*h}return out};
-  const p=[...integrate(-1,65).reverse(),...integrate(1,118)];
-  path(p,j===0?ink+'9b':j===1?a.col+'a2':ink+'4c',j<2?1.33:.65);
- }
- // Independently oriented filaments, streamlines and local accumulation.
- for(const i of focuses){
-  const a=sites[i],rank=a.rank,amount=rank===0?22:rank===1?15:rank<4?9:5;
-  for(let j=0;j<amount;j++){
-   const t=a.axis+a.phase*.47+time*.038+(j<amount*.67?(j/(amount*.67)-.5)*(1.6+1.3*a.shear)+.16*Math.sin(j*1.31):j*2.39996),
-    r=a.reach*(.13+1.14*Math.pow((j+1)/amount,.88)),
-    ca=Math.cos(a.axis),sa=Math.sin(a.axis),qx=r*Math.cos(t)*a.stretch,qy=r*Math.sin(t)/a.stretch;
-   let x=a.x+qx*ca-qy*sa,y=a.y+qx*sa+qy*ca,p=[];
-   const accent=j===0||j===5,steps=accent?130:38+((j*17+rank*23)%62);
-   for(let q=0;q<steps;q++){if(x<.018||x>.982||y<.018||y>.982)break;p.push({x,y});const [u,v]=field(x,y),[u2,v2]=field(x+u*.024,y+v*.024);
-    x+=u2*.048;y+=v2*.048}
-   path(p,accent?(j===0?a.col+'A0':ink+'83'):j%3===0?a.col+'42':ink+'29',accent?(rank<2?1.3:.95):.43)
+ if(!W||!H||!sites.length)return;
+ if(!memoryMode)ctx.drawImage(artBackground(),0,0,W,H);
+ // Advect the geometry itself, not merely its opacity. Each family has a
+ // distinct phase, direction and spatial wavelength; semantic nodes stay fixed.
+ if(!memoryMode){
+  ctx.save();ctx.scale(W/1200,H/910);ctx.lineCap='round';ctx.lineJoin='round';
+  const t=motionClock;
+  for(let i=0;i<artStreams.length;i++){
+   const a=artStreams[i],n=a.p.length;
+   ctx.beginPath();
+   for(let j=0;j<n;j++){
+    const [x,y]=a.p[j];
+    const envelope=.55+.45*Math.sin(Math.PI*j/Math.max(1,n-1));
+    const dx=envelope*(22*Math.sin(y*.009+t*.75+x*.002)+12*Math.sin(x*.014-t*.48+y*.004));
+    const dy=envelope*(25*Math.sin(x*.008-t*.63+y*.003)+10*Math.cos(y*.015+t*.51));
+    const X=x+dx,Y=y+dy;
+    if(j===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y);
+   }
+   ctx.strokeStyle=a.col;ctx.lineWidth=a.w;ctx.globalAlpha=a.alpha;ctx.stroke();
   }
+  ctx.restore();
  }
- // Lorenz traces have three-axis projections with individually oriented local bases.
- for(const i of focuses){const a=sites[i];path(a.trace,a.col+(a.rank<2?'95':'65'),a.rank<2?1.12:.69)}
- for(const g of fronts){const a=sites[g.i];path(g.p,a.col+'80',a.rank===0?1.02:.69,true)}
- for(const p of particles){path(p.p,p.col+(p.width>.9?'91':p.width>.5?'4d':'20'),p.width);if(p.i%3===0)dot(p.x,p.y,p.i%11===0?1.15:p.i%4===0?.8:.43,p.col+'78')}
- for(const d of dots){const a=sites[d.site],ang=.075*Math.sin(time*.54+d.phase),ca=Math.cos(ang),sa=Math.sin(ang);
-  dot(a.x+d.dx*ca-d.dy*sa+.003*Math.cos(time*.58+d.phase),a.y+d.dx*sa+d.dy*ca+.003*Math.sin(time*.47+d.phase),d.size,d.col+'c7')}
- // Focal circles use unequal mass and graph degree; peripheral sites remain small.
- for(const a of sites){
-  const r=a.focus?2.35+Math.min(4.8,a.power*2.4)+.32*Math.sin(time*1.7+a.phase):1.35+Math.min(2.2,Math.log1p(a.mass)*.6);
-  dot(a.x,a.y,r,a.focus&&a.rank===1?ink:a.col);
-  if(a.focus&&(a.rank===0||a.rank===2||a.rank===4)){
-   const ring=r+5+2.3*a.power;ctx.beginPath();ctx.arc(a.x*W,a.y*H,ring,0,TAU);ctx.strokeStyle=sceneColor(a.col+'9a');ctx.lineWidth=.8;ctx.stroke();
-   if(a.rank===0){ctx.beginPath();ctx.arc(a.x*W,a.y*H,ring+10,a.phase+time*.08,a.phase+time*.08+Math.PI*.79);ctx.strokeStyle=sceneColor(ink+'43');ctx.lineWidth=.55;ctx.stroke()}
-  }
- }
+ // Only actual archive entries and edges are drawn as semantic marks.
+ const pts=spatialProjection(data.entries||[]),byId=new Map(pts.map(p=>[p.e.id,p]));
+ for(const e of data.edges||[]){const a=byId.get(e.a),b=byId.get(e.b);if(a&&b)path([a,b],'#676b6240',.65)}
+ if(!memoryMode)for(const p of particles){if(p.i%7===0&&p.p.length>2)path(p.p.slice(-16),p.col+"30",p.width*.7);}
+ for(const p of pts){const col=colors[p.e.category]||'#797d73';dot(p.x,p.y,3.5,col+'d9');}
+ if(!memoryMode)portals.forEach((a,i)=>{const [x,y]=artAnchor(a,i),col=colors[a.dataset.discipline]||'#797d73';dot(x/1200,y/910,4,col+'d9');if(i%3!==1){ctx.beginPath();ctx.arc(x/1200*W,y/910*H,8,0,TAU);ctx.strokeStyle=col+'70';ctx.lineWidth=.7;ctx.stroke()}});
 }
 // Offscreen transparent artwork. Captures use the same engine as the live scene.
 function capture(gray){
@@ -327,11 +299,11 @@ function draw(){
  if(transition){ctx.globalAlpha=1-blend;ctx.drawImage(transition.color,0,0,W,H)}
  ctx.globalAlpha=blend;renderScene();ctx.globalAlpha=1;
 }
-function resize(){const rect=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=rect.width;H=rect.height;if(!W||!H)return;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+function resize(){const rect=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=rect.width;H=rect.height;if(!W||!H)return;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw();if(data)updatePortals(data)}
 new ResizeObserver(resize).observe(canvas);resize();
 function animate(ms){
  requestAnimationFrame(animate);
- if(paused||loading||!ready||!visible||document.hidden||(!sites.length&&!replaying&&!transition)||ms-last<30)return;last=ms;
+ if(paused||loading||!ready||!visible||document.hidden||(!sites.length&&!replaying&&!transition)||ms-last<30)return;motionClock+=last?Math.min(.08,(ms-last)/1000):0;last=ms;
  // Keep the first inscription stable during the full-composition dissolve.
  if(transition?.duration!==RESET_FADE_FRAMES)step();
  if(transition&&++transition.age>=(transition.duration||FADE_FRAMES)){transition=null;canvas.dataset.transition="none"}
@@ -352,7 +324,13 @@ function syncStatus(){
  canvas.dataset.transition=transition?(transition.duration===RESET_FADE_FRAMES?'return':'advance'):'none';
 }
 function dateLabel(i){if(i===0)return 'Origin';const d=new Date(hist[i-1].at);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-function meta(s,i){count.textContent=s.entries.length+' '+(s.entries.length===1?'entry':'entries')+' · '+s.edges.length+' connections';date.textContent=dateLabel(i);slider.value=i;slider.setAttribute('aria-valuetext',date.textContent+' · '+count.textContent);}
+function meta(s,i){date.textContent=dateLabel(i);slider.value=i;slider.setAttribute('aria-valuetext',date.textContent);}
+// Navigation is an independent overlay: never changes the semantic field.
+
+
+function updatePortals(s){
+ portals.forEach((a,i)=>{const [x,y,dx,dy]=artAnchor(a,i);a.style.setProperty('--px',clamp((x+dx)/1200,.09,.91)*100+'%');a.style.setProperty('--py',clamp((y+dy)/910,.06,.94)*100+'%');a.style.setProperty('--portal-color',colors[a.dataset.discipline]);});
+}
 function showLinks(s){
  if(!s||!details)return;const selected=details.querySelector("select")?.value;details.replaceChildren();
  const by=new Map(s.entries.map(e=>[e.id,e]));
@@ -416,11 +394,11 @@ function getState(i){
 const yieldUI=()=>new Promise(r=>setTimeout(r,0));
 function prefetchNext(){if(replaying&&sequenceCursor<sequence.length-1)getState(sequence[sequenceCursor+1]).catch(()=>{})}
 function display(s,i,prior,fade){
- reset(s);choice=i;memoryIndices=prior;transition=fade;meta(s,i);if(!details.closest('details').open)showLinks(s);ready=true;loading=false;for(const k of layerCache.keys())if(layerCache.size>18&&!memoryIndices.includes(k))layerCache.delete(k);syncStatus();draw();
+ reset(s);choice=i;memoryIndices=prior;transition=fade;meta(s,i);updatePortals(s);ready=true;loading=false;for(const k of layerCache.keys())if(layerCache.size>18&&!memoryIndices.includes(k))layerCache.delete(k);syncStatus();draw();
 }
 function failed(err,token){
  if(token!==loadToken)return;
- loading=false;replaying=false;transition=null;date.textContent='State unavailable';count.textContent='Try again';syncStatus();console.warn(err);
+ loading=false;replaying=false;transition=null;date.textContent='State unavailable';syncStatus();console.warn(err);
 }
 // A manual jump reconstructs the same inscription frame for any missing historical layer.
 // No future layer is ever visible; a backward jump removes the later inscriptions.
@@ -438,7 +416,7 @@ async function select(i,resume=!reducedMotion.matches){
   }
   if(token!==loadToken)return;
   sequence=[i,...sample(hist.length).filter(k=>k>i)];sequenceCursor=0;
-  replaying=resume&&hist.length>0&&(hist.length>1||i===0);paused=reducedMotion.matches;display(target,i,prior,null);if(details.closest('details').open)showLinks(target);prefetchNext();
+  replaying=resume&&hist.length>0&&(hist.length>1||i===0);paused=reducedMotion.matches;display(target,i,prior,null);prefetchNext();
  }catch(err){failed(err,token)}
 }
 async function startReplay(){
@@ -476,18 +454,18 @@ async function restartCycle(){
   display(s,first,[],{from:null,color:composite,age:0,duration:RESET_FADE_FRAMES});prefetchNext();
  }catch(err){failed(err,token)}
 }
-details.closest('details').addEventListener('toggle',()=>{if(details.closest('details').open&&data)showLinks(data)});
+
 slider.addEventListener('pointerdown',()=>{scrubbing=true});
 window.addEventListener('pointerup',()=>{scrubbing=false});
 window.addEventListener('pointercancel',()=>{scrubbing=false});
-slider.addEventListener('input',()=>select(Number(slider.value)));
+slider.addEventListener('input',()=>select(Number(slider.value),false));
 reducedMotion.addEventListener('change',e=>{
  if(e.matches){paused=true;select(hist.length,false)}
- else{paused=false;if(hist.length>1)startReplay();else syncStatus()}
+ else{paused=false;syncStatus()}
 });
 (async()=>{try{
  let index=window.atlasPreview?.index;if(!index){const r=await fetch(canvas.dataset.index,{cache:"no-cache"});if(!r.ok)throw Error('HTTP '+r.status);index=await r.json()}
  hist=index.history;slider.max=hist.length;slider.disabled=!hist.length;
- if(reducedMotion.matches||hist.length<2){await select(hist.length,false)}else await startReplay();
- }catch(e){date.textContent='Archive unavailable';count.textContent='';slider.disabled=true;console.warn(e)}})();
+ await select(hist.length,false);
+ }catch(e){date.textContent='Archive unavailable';slider.disabled=true;console.warn(e)}})();
 })();

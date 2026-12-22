@@ -1,6 +1,15 @@
 ---
 layout: default
 title: Photography
-collection_name: photography
 ---
-<section class="interior enter"><a class="label" href="{{ '/index.html' | relative_url }}">← Home</a><h1>{{ page.title }}</h1><div class="rule"></div><div class="collection-grid">{% assign entries = site[page.collection_name] | sort: 'order' %}{% for entry in entries %}{% if entry.published == true %}{% include piece.html entry=entry %}{% endif %}{% endfor %}</div></section>
+<section class="photo-portfolio" aria-label="Photography">
+<h1>Photography</h1>
+<div class="photo-grid" data-photo-grid>
+{% assign entries = site.photography | sort: 'order' %}
+{% for entry in entries %}{% if entry.published == true %}
+{% if entry.cover and entry.cover != blank %}{% include photo.html image=entry.cover alt=entry.alt %}{% endif %}
+{% for image in entry.gallery %}{% unless image == entry.cover %}{% include photo.html image=image alt=entry.alt %}{% endunless %}{% endfor %}
+{% endif %}{% endfor %}
+</div>
+</section>
+{% include photo-viewer.html %}

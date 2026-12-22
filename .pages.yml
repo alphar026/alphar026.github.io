@@ -222,95 +222,38 @@ content:
   label: Photography
   type: collection
   path: _photography
+  filename: '{uuid}.md'
   fields:
-  - name: title
-    type: string
-    required: true
-  - name: summary
-    type: text
   - name: cover
+    label: Photograph
     type: image
-  - name: alt
+    required: true
+  - name: gallery
+    label: Additional photographs (optional)
+    type: image
+    options:
+      multiple: true
+  - name: title
+    label: Title (optional)
     type: string
+  - name: alt
+    label: Image accessibility description (optional)
+    type: string
+  - name: summary
+    label: Notes (optional)
+    type: text
+  - name: published
+    type: boolean
+    default: true
   - name: featured
     type: boolean
     default: false
   - name: order
     type: number
     default: 100
-  - name: published
-    type: boolean
-    default: false
-    description: Enable to display on the public website. Unpublished content is still
-      visible in the public GitHub repository.
-  - name: gallery
-    type: image
-    options:
-      multiple: true
-  - name: body
-    type: rich-text
-  - name: date
-    type: date
-    required: true
-  - name: connections
-    type: string
-    list: true
-    description: Entry paths, e.g. _poetry/introduction.md
-  - name: typed_connections
-    label: Curated relations
-    type: object
-    list: true
-    fields:
-    - name: target
-      label: Target entry path
-      type: string
-      required: true
-    - name: type
-      label: Relation
-      type: select
-      required: true
-      options:
-        values: [affinity, entailment, equivalence, contradiction, support, opposition, analogy, complementarity, extension, influence, reference]
-    - name: note
-      label: Evidence or source
-      type: text
-      description: Explain the relation and cite evidence where available. Influence must be supported by a documented source.
-  - name: rejected_connections
-    type: string
-    list: true
-    description: Exclude these entry paths from the semantic graph (overrides manual
-      links).
-  - name: semantic_description
-    type: text
-    description: Describe visual material, films or sound for neural analysis.
-  - name: transcript
-    type: text
-    description: Optional audio transcript or extended description.
-  - name: audio
-    type: string
-    description: Uploaded audio URL, e.g. /assets/media/recording.mp3
-  - name: video
-    type: string
-    description: Video URL or uploaded file path.
-  - name: format
-    type: select
-    options:
-      values:
-      - essay
-      - book review
-      - film review
-      - photographic series
-      - poem
-      - audio recording
-      - research
-      - listening notes
-      - other
   view:
-    fields:
-    - title
-    - published
-    - featured
-    - order
+    primary: cover
+    fields: [cover, title, published]
 - name: poetry
   label: Poetry
   type: collection

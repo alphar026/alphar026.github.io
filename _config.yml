@@ -31,7 +31,7 @@ defaults:
     path: ''
     type: photography
   values:
-    layout: entry
+    layout: photo
 - scope:
     path: ''
     type: poetry
