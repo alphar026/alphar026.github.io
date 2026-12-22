@@ -58,6 +58,8 @@ jobs:
           destination: ./_site
       - name: Preserve original media files
         run: |
+          sudo chown -R "$(id -u):$(id -g)" _site
+          chmod -R u+rwX _site
           mkdir -p _site/assets/media
           cp -a assets/media/. _site/assets/media/
           diff -qr assets/media _site/assets/media
