@@ -29,7 +29,7 @@ def entries(root):
             parts=re.split(r"^---\s*$",f.read_text(encoding="utf-8"),maxsplit=2,flags=re.M)
             if len(parts)!=3: continue
             m=yaml.safe_load(parts[1]) or {}
-            if m.get("published") is not True: continue
+            if m.get("published") is not True or m.get("alt") == "Illustrative design preview, not original work": continue
             title=str(m.get("title") or ("Untitled photograph" if category=="photography" else f.stem))
             text="\n".join([title,str(m.get("summary") or ""),str(m.get("semantic_description") or ""),str(m.get("transcript") or ""),parts[2]])
             out.append(dict(id=f.relative_to(root).as_posix(), title=title, category=category,date=str(m.get("date") or "")[:10],url=f"/{category}/{f.stem}/",text=text,metadata={k:m.get(k) for k in ("cover","gallery","audio","video","format","featured","order","alt")},manual=m.get("connections") or [],reject=m.get("rejected_connections") or [],typed=m.get("typed_connections") or []))

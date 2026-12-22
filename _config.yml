@@ -16,6 +16,15 @@ collections:
   music:
     output: true
     permalink: /music/:name/
+  books:
+    output: true
+    permalink: /books/:name/
+  learning:
+    output: true
+    permalink: /learning/:name/
+  visual-arts:
+    output: true
+    permalink: /visual-arts/:name/
 defaults:
 - scope:
     path: ''
@@ -42,6 +51,21 @@ defaults:
     type: music
   values:
     layout: entry
+- scope:
+    path: ''
+    type: books
+  values:
+    layout: entry
+- scope:
+    path: ''
+    type: learning
+  values:
+    layout: entry
+- scope:
+    path: ''
+    type: visual-arts
+  values:
+    layout: entry
 exclude:
 - README.md
 - Gemfile
@@ -51,3 +75,6 @@ exclude:
 - preview.html
 - tests
 - Gemfile.lock
+- studio-local
+- UPDATE-v8.3.md
+- whos-carlos-gallery-v3.zip

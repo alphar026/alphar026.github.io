@@ -1,0 +1,6 @@
+---
+layout: default
+title: Visual Arts
+collection_name: visual-arts
+---
+<section class="new-room visual-arts-room"><h1>Visual Arts</h1><div class="room-index">{% assign entries = site['visual-arts'] | sort: 'title' %}{% for entry in entries %}{% if entry.published == true %}<article><a href="{{ entry.url | relative_url }}">{% if entry.cover and entry.cover != blank %}<img src="{{ entry.cover | relative_url | escape }}" alt="" loading="lazy">{% endif %}<h2>{{ entry.title | escape }}</h2><p>{{ entry.author | escape }} {{ entry.subject | escape }} {{ entry.technique | escape }}</p><p>{{ entry.summary | escape }}</p></a></article>{% endif %}{% endfor %}</div></section>

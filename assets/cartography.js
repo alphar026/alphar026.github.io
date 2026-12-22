@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 const canvas=document.querySelector('#atlas');if(!canvas)return;
-let ctx=canvas.getContext('2d'); const ink='#252722', paper='#EFEBE1';
+let ctx=canvas.getContext('2d'); const ink='#252722', paper='#FFFFFF';
 const relationColors={contradiction:'#A33E32',opposition:'#A33E32',entailment:'#365A78',equivalence:'#365A78',support:'#365A78',analogy:'#B49643',complementarity:'#61745C',extension:'#706083',influence:'#706083',reference:'#706083'};
 const special=['contradiction','opposition','analogy','complementarity','extension','influence','reference','entailment','equivalence','support'];
 function types(e){return (e.relations||[]).map(r=>r.type)}

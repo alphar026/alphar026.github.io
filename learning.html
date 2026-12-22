@@ -1,0 +1,6 @@
+---
+layout: default
+title: Learning
+collection_name: learning
+---
+<section class="new-room learning-room"><h1>Learning</h1><div class="room-index">{% assign entries = site['learning'] | sort: 'title' %}{% for entry in entries %}{% if entry.published == true %}<article><a href="{{ entry.url | relative_url }}">{% if entry.cover and entry.cover != blank %}<img src="{{ entry.cover | relative_url | escape }}" alt="" loading="lazy">{% endif %}<h2>{{ entry.title | escape }}</h2><p>{{ entry.author | escape }} {{ entry.subject | escape }} {{ entry.technique | escape }}</p><p>{{ entry.summary | escape }}</p></a></article>{% endif %}{% endfor %}</div></section>

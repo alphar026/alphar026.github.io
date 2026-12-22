@@ -90,11 +90,23 @@ content:
       type: select
       required: true
       options:
-        values: [affinity, entailment, equivalence, contradiction, support, opposition, analogy, complementarity, extension, influence, reference]
+        values:
+        - affinity
+        - entailment
+        - equivalence
+        - contradiction
+        - support
+        - opposition
+        - analogy
+        - complementarity
+        - extension
+        - influence
+        - reference
     - name: note
       label: Evidence or source
       type: text
-      description: Explain the relation and cite evidence where available. Influence must be supported by a documented source.
+      description: Explain the relation and cite evidence where available. Influence
+        must be supported by a documented source.
   - name: rejected_connections
     type: string
     list: true
@@ -183,11 +195,23 @@ content:
       type: select
       required: true
       options:
-        values: [affinity, entailment, equivalence, contradiction, support, opposition, analogy, complementarity, extension, influence, reference]
+        values:
+        - affinity
+        - entailment
+        - equivalence
+        - contradiction
+        - support
+        - opposition
+        - analogy
+        - complementarity
+        - extension
+        - influence
+        - reference
     - name: note
       label: Evidence or source
       type: text
-      description: Explain the relation and cite evidence where available. Influence must be supported by a documented source.
+      description: Explain the relation and cite evidence where available. Influence
+        must be supported by a documented source.
   - name: rejected_connections
     type: string
     list: true
@@ -257,9 +281,14 @@ content:
   - name: order
     type: number
     default: 100
+  - name: series
+    type: string
   view:
     primary: cover
-    fields: [cover, title, published]
+    fields:
+    - cover
+    - title
+    - published
 - name: poetry
   label: Poetry
   type: collection
@@ -312,11 +341,23 @@ content:
       type: select
       required: true
       options:
-        values: [affinity, entailment, equivalence, contradiction, support, opposition, analogy, complementarity, extension, influence, reference]
+        values:
+        - affinity
+        - entailment
+        - equivalence
+        - contradiction
+        - support
+        - opposition
+        - analogy
+        - complementarity
+        - extension
+        - influence
+        - reference
     - name: note
       label: Evidence or source
       type: text
-      description: Explain the relation and cite evidence where available. Influence must be supported by a documented source.
+      description: Explain the relation and cite evidence where available. Influence
+        must be supported by a documented source.
   - name: rejected_connections
     type: string
     list: true
@@ -405,11 +446,23 @@ content:
       type: select
       required: true
       options:
-        values: [affinity, entailment, equivalence, contradiction, support, opposition, analogy, complementarity, extension, influence, reference]
+        values:
+        - affinity
+        - entailment
+        - equivalence
+        - contradiction
+        - support
+        - opposition
+        - analogy
+        - complementarity
+        - extension
+        - influence
+        - reference
     - name: note
       label: Evidence or source
       type: text
-      description: Explain the relation and cite evidence where available. Influence must be supported by a documented source.
+      description: Explain the relation and cite evidence where available. Influence
+        must be supported by a documented source.
   - name: rejected_connections
     type: string
     list: true
@@ -440,9 +493,81 @@ content:
       - research
       - listening notes
       - other
+  - name: soundcloud
+    type: string
+    description: Public SoundCloud track URL
   view:
     fields:
     - title
     - published
     - featured
     - order
+- name: books
+  label: Books
+  type: collection
+  path: _books
+  fields:
+  - name: title
+    type: string
+    required: true
+  - name: summary
+    type: text
+  - name: cover
+    type: image
+  - name: published
+    type: boolean
+    default: false
+  - name: author
+    type: string
+  - name: isbn
+    type: string
+  - name: status
+    type: string
+  - name: source_url
+    type: string
+  - name: body
+    type: rich-text
+- name: learning
+  label: Learning
+  type: collection
+  path: _learning
+  fields:
+  - name: title
+    type: string
+    required: true
+  - name: summary
+    type: text
+  - name: cover
+    type: image
+  - name: published
+    type: boolean
+    default: false
+  - name: subject
+    type: string
+  - name: topic
+    type: string
+  - name: body
+    type: rich-text
+- name: visual-arts
+  label: Visual Arts
+  type: collection
+  path: _visual-arts
+  fields:
+  - name: title
+    type: string
+    required: true
+  - name: summary
+    type: text
+  - name: cover
+    type: image
+  - name: published
+    type: boolean
+    default: false
+  - name: technique
+    type: string
+  - name: video
+    type: string
+  - name: source_url
+    type: string
+  - name: body
+    type: rich-text
