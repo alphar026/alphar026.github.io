@@ -6,7 +6,7 @@ title: Photography
 <h1>Photography</h1>
 <div class="photo-grid" data-photo-grid>
 {% assign entries = site.photography | sort: 'order' %}
-{% for entry in entries %}{% if entry.published == true %}
+{% for entry in entries %}{% if entry.published == true and entry.alt != "Illustrative design preview, not original work" %}
 {% if entry.cover and entry.cover != blank %}{% include photo.html image=entry.cover alt=entry.alt %}{% endif %}
 {% for image in entry.gallery %}{% unless image == entry.cover %}{% include photo.html image=image alt=entry.alt %}{% endunless %}{% endfor %}
 {% endif %}{% endfor %}
