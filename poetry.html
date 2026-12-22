@@ -3,5 +3,18 @@ layout: default
 title: Poetry
 collection_name: poetry
 ---
-<section class="poetry-room" data-book>{% assign entries = site.poetry | where: 'published', true | sort: 'order' %}{% for entry in entries %}<article class="poem-fragment" data-page>{% if entry.title != blank %}<h2>{{ entry.title | escape }}</h2>{% endif %}<div class="poem-text">{{ entry.content | escape }}</div></article>{% endfor %}{% if entries.size == 0 %}<p class="room-empty">No poems published yet.</p>{% else %}<div class="page-turn"><button data-prev aria-label="Previous poem">‹</button><span data-count aria-live="polite"></span><button data-next aria-label="Next poem">›</button></div>{% endif %}</section>
-<script defer src="{{ '/assets/rooms.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<link rel="stylesheet" href="{{ '/assets/poetry-room.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<section class="verse-room" data-verse-room>
+{% assign entries = site.poetry | where: 'published', true | sort: 'order' %}
+<nav class="verse-nav" aria-label="Poetry navigation"><button data-view="map" aria-pressed="true">Constellation</button><button data-view="index" aria-pressed="false">Index</button></nav>
+<section data-panel="map"><div class="verse-map" data-map></div><p class="verse-note">Words as paths into the anthology.</p><div data-matches class="verse-matches" aria-live="polite"></div></section>
+<section data-panel="index" hidden><div class="verse-index" data-index></div></section>
+<section data-panel="read" hidden><div class="verse-reader">
+{% for entry in entries %}{% unless entry.path == '_poetry/introduction.md' %}
+<article data-poem hidden data-title="{{ entry.title | escape }}" data-author="{{ entry.author | escape }}" data-themes="{{ entry.themes | join: '|' | escape }}">
+<div class="verse-left"><span class="verse-number"></span><h1>{{ entry.title | escape }}</h1>{% if entry.author != blank %}<p class="verse-author">{{ entry.author | escape }}</p>{% endif %}{% if entry.source != blank %}<p class="verse-source">{{ entry.source | escape }}</p>{% endif %}{% if entry.reflection != blank %}<details class="verse-margin"><summary>Marginalia +</summary><div>{{ entry.reflection | escape | newline_to_br }}</div></details>{% endif %}</div>
+<div class="verse-text" lang="{{ entry.language | default: 'es' | escape }}">{% if entry.poem != blank %}{{ entry.poem | escape }}{% elsif entry.body != blank %}{{ entry.body | escape }}{% else %}{{ entry.content | strip_html | escape }}{% endif %}</div>
+</article>{% endunless %}{% endfor %}
+</div><nav class="verse-turn"><button data-prev>←</button><span data-count aria-live="polite"></span><button data-next>→</button></nav></section>
+<noscript><p>Enable JavaScript to explore the anthology.</p><style>.verse-room [data-panel=read],.verse-room [data-poem]{display:block!important}</style></noscript>
+</section><script defer src="{{ '/assets/poetry-room.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

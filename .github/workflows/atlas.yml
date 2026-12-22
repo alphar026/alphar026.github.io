@@ -42,13 +42,25 @@ jobs:
           git add assets/atlas
           if ! git diff --cached --quiet; then
             git commit -m 'Record cartography state'
-            git push origin HEAD:main
+            if ! git push origin HEAD:main; then
+              git fetch origin main
+              if git merge-base --is-ancestor HEAD~1 origin/main && [ "$(git rev-parse HEAD~1)" != "$(git rev-parse origin/main)" ]; then
+                echo "::warning::New content arrived; the next queued run will persist the latest atlas."
+              else
+                exit 1
+              fi
+            fi
           fi
       - uses: actions/configure-pages@v5
       - uses: actions/jekyll-build-pages@v1
         with:
           source: ./
           destination: ./_site
+      - name: Preserve original media files
+        run: |
+          mkdir -p _site/assets/media
+          cp -a assets/media/. _site/assets/media/
+          diff -qr assets/media _site/assets/media
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./_site

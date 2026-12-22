@@ -302,15 +302,27 @@ content:
   - name: title
     type: string
     required: true
+  - name: author
+    label: Poet / author
+    type: string
+  - name: poem
+    label: Poem (preserve verses and blank lines)
+    type: text
+  - name: reflection
+    label: Marginalia — personal reflection
+    type: text
+  - name: source
+    label: Source / edition
+    type: string
+  - name: themes
+    label: Curated words / themes (optional)
+    type: string
+    list: true
+  - name: language
+    type: string
+    default: es
   - name: summary
     type: text
-  - name: cover
-    type: image
-  - name: alt
-    type: string
-  - name: featured
-    type: boolean
-    default: false
   - name: order
     type: number
     default: 100
@@ -319,15 +331,12 @@ content:
     default: false
     description: Enable to display on the public website. Unpublished content is still
       visible in the public GitHub repository.
-  - name: gallery
-    type: image
-    options:
-      multiple: true
   - name: body
     type: text
+    label: Legacy poem text (existing entries)
   - name: date
     type: date
-    required: true
+    required: false
   - name: connections
     type: string
     list: true
@@ -371,33 +380,11 @@ content:
   - name: semantic_description
     type: text
     description: Describe visual material, films or sound for neural analysis.
-  - name: transcript
-    type: text
-    description: Optional audio transcript or extended description.
-  - name: audio
-    type: string
-    description: Uploaded audio URL, e.g. /assets/media/recording.mp3
-  - name: video
-    type: string
-    description: Video URL or uploaded file path.
-  - name: format
-    type: select
-    options:
-      values:
-      - essay
-      - book review
-      - film review
-      - photographic series
-      - poem
-      - audio recording
-      - research
-      - listening notes
-      - other
   view:
     fields:
     - title
+    - author
     - published
-    - featured
     - order
   format: yaml-frontmatter
   filename: '{year}-{month}-{day}-{hour}-{minute}-{second}.md'
